@@ -1,0 +1,16 @@
+{
+  "name": "Fúria de Ferro",
+  "short_name": "Fúria de Ferro",
+  "description": "Run and gun 2D original em pixel art",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "categories": ["games", "entertainment"],
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
