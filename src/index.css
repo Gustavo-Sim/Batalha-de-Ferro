@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+html, body, #root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  font-family: ui-monospace, "Courier New", monospace;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #17131f 0%, #000 75%);
+}
+
+/* tela 16:9 com escala nítida (pixel art) */
+.screen {
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  width: min(100dvw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100dvw * 9 / 16));
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  background: #000;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- controles virtuais (tamanho e mão dominante ajustáveis) ---------- */
+.touch-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  --ts: 1;
+  --sz: clamp(54px, 15vh, 88px);
+  --dz: clamp(120px, 30vh, 190px);
+}
+.touch-ui.ts-small { --ts: 0.72; }
+.touch-ui.ts-big { --ts: 1.35; }
+.touch-ui > * { pointer-events: auto; touch-action: none; }
+
+.dpad {
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: calc(var(--dz) * var(--ts));
+  height: calc(var(--dz) * var(--ts));
+  border-radius: 50%;
+  background: rgba(20, 18, 34, 0.45);
+  border: 2px solid rgba(255, 210, 60, 0.55);
+}
+.dpad-arm { position: absolute; background: rgba(255, 255, 255, 0.28); border-radius: 6px; }
+.dpad-h { left: 12%; right: 12%; top: 38%; bottom: 38%; }
+.dpad-v { top: 12%; bottom: 12%; left: 38%; right: 38%; }
+.dpad-dot { position: absolute; left: 42%; top: 42%; width: 16%; height: 16%; border-radius: 50%; background: rgba(255, 210, 60, 0.8); }
+
+.tbtn {
+  position: absolute;
+  width: calc(var(--sz) * var(--ts));
+  height: calc(var(--sz) * var(--ts));
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  color: #fff;
+  font-weight: 700;
+  font-size: calc(clamp(10px, 2.6vh, 15px) * var(--ts));
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.3);
+}
+.tbtn:active { transform: scale(0.93); filter: brightness(1.35); }
+.t-fire { right: max(calc(var(--sz) * var(--ts) + 22px), env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); background: rgba(232, 68, 60, 0.6); }
+.t-jump { right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--sz) * var(--ts) * 0.75 + 12px); background: rgba(43, 119, 212, 0.6); }
+.t-gren { right: max(calc(var(--sz) * var(--ts) + 22px), env(safe-area-inset-right)); bottom: calc(var(--sz) * var(--ts) + 24px); background: rgba(63, 154, 112, 0.6); }
+.t-act { right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--sz) * var(--ts) * 1.75 + 24px); background: rgba(208, 130, 43, 0.6); }
+.t-heal { right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--sz) * var(--ts) * 2.75 + 36px); background: rgba(63, 200, 120, 0.6); }
+
+/* mão esquerda: botões à esquerda, direcional à direita */
+.touch-ui.lefty .dpad { left: auto; right: max(14px, env(safe-area-inset-right)); }
+.touch-ui.lefty .t-fire { right: auto; left: max(calc(var(--sz) * var(--ts) + 22px), env(safe-area-inset-left)); }
+.touch-ui.lefty .t-jump { right: auto; left: max(12px, env(safe-area-inset-left)); }
+.touch-ui.lefty .t-gren { right: auto; left: max(calc(var(--sz) * var(--ts) + 22px), env(safe-area-inset-left)); }
+.touch-ui.lefty .t-act { right: auto; left: max(12px, env(safe-area-inset-left)); }
+.touch-ui.lefty .t-heal { right: auto; left: max(12px, env(safe-area-inset-left)); }
+.touch-ui.lefty .t-inv { right: auto; left: max(10px, env(safe-area-inset-left)); }
+.t-inv { top: max(6px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); width: 46px; height: 44px; border-radius: 10px; font-size: 12px; background: rgba(20, 18, 34, 0.6); border-color: rgba(255, 210, 60, 0.7); }
+.t-pause {
+  top: max(6px, env(safe-area-inset-top));
+  left: 43%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(20, 18, 34, 0.6);
+  font-size: 14px;
+  border-color: rgba(255, 210, 60, 0.7);
+}
+.t-pause:active { transform: translateX(-50%) scale(0.93); }
+
+/* ---------- aviso de orientação (celular em pé) ---------- */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-hint {
+    position: absolute;
+    left: 0; right: 0; bottom: 6vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: #ffd23c;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    pointer-events: none;
+  }
+  .rotate-icon {
+    width: 34px; height: 56px;
+    border: 3px solid #ffd23c;
+    border-radius: 8px;
+    animation: rot 2s ease-in-out infinite;
+  }
+  .touch-ui { display: none; }
+}
+@keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) { .rotate-icon { animation: none; transform: rotate(90deg); } }
+
+/* ---------- filtro CRT retrô ---------- */
+.screen-wrap {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  width: min(100dvw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100dvw * 9 / 16));
+  line-height: 0;
+}
+.crt-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+  z-index: 5;
+}
+.crt-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+/* ---------- modo TV: área segura contra overscan (TVs cortam as bordas) ---------- */
+.screen-wrap.tv-mode {
+  width: min(88vw, calc(88vh * 16 / 9));
+  height: min(88vh, calc(88vw * 9 / 16));
+  width: min(88dvw, calc(88dvh * 16 / 9));
+  height: min(88dvh, calc(88dvw * 9 / 16));
+}
+.screen-wrap.tv-mode .screen { box-shadow: 0 0 0 2px rgba(255, 210, 60, 0.28); }
